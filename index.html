@@ -504,15 +504,16 @@ function rugHint(){const h=$('rugCalc');if(!h)return;const l=num(rugL),w=num(rug
 function addRugArea(){const l=num(rugL),w=num(rugW);if(!(l>0&&w>0)){toast('Введи длину и ширину ковра');return}const m=prices.rugtypes[sel.rug]||['',1],a=l*w;curQty=Math.max(1,Math.floor(num($('quantity').value))||1);const unit=Math.round(a*company.rugM2*m[1]);estimate.push({name:`Ковёр ${l}×${w} м (${a.toFixed(2)} м²)${m[0]?' · '+m[0]:''}`,qty:curQty,unit,sum:unit*curQty});curQty=1;rugL='';rugW='';renderCatalog();updateAll();hap('success');toast('Добавлено в смету')}
 
 /* ---------- облачное сохранение (Supabase) ---------- */
-function setSync(st){const m={init:'☁ Подключаем облако…',ok:'☁ Данные сохраняются в облаке и не пропадут при закрытии приложения',sync:'☁ Синхронизация…',local:'Данные хранятся только на этом устройстве',error:'⚠ Не удалось синхронизировать — данные пока на устройстве',quota:'⚠ Подписка не активна: изменения сохраняются только на устройстве'};const e=$('syncState');if(e)e.textContent=m[st]||''}
+function setSync(st,detail=''){const m={init:'☁ Подключаем облако…',ok:'☁ Облачная синхронизация работает',sync:'☁ Синхронизация…',local:'Данные хранятся только на этом устройстве',error:'⚠ Ошибка облачной синхронизации',quota:'⚠ Нет доступа к облачному сохранению'};const e=$('syncState');if(e)e.textContent=(m[st]||'')+(detail?' · '+String(detail).slice(0,220):'')}
+function syncError(e){return [e&&e.message,e&&e.code,e&&e.details,e&&e.hint,e&&e.status?'HTTP '+e.status:''].filter(Boolean).join(' | ')||'Неизвестная ошибка'}
 const remote={
- async list(){const {data,error}=await sb.from('docs').select('key,json');if(error)throw error;return (data||[]).map(r=>({id:r.key,json:r.json}))},
- async setMany(rows){const {error}=await sb.from('docs').upsert(rows.map(r=>({user_id:uid,key:r[0],json:r[1],updated_at:new Date().toISOString()})));if(error)throw error},
+ async list(){const {data,error}=await sb.from('docs').select('key,json').eq('user_id',uid);if(error)throw error;return (data||[]).map(r=>({id:r.key,json:r.json}))},
+ async setMany(rows){const payload=rows.map(r=>({user_id:uid,key:r[0],json:r[1],updated_at:new Date().toISOString()}));const {error}=await sb.from('docs').upsert(payload,{onConflict:'user_id,key'});if(error)throw error},
  async delMany(keys){const {error}=await sb.from('docs').delete().eq('user_id',uid).in('key',keys);if(error)throw error}};
 async function cloudInit(){
  if(!sb){setSync('local');return}
  setSync('init');
- try{cloud=true;cloudId=uid;await pull();cloudReady=true;persist();setSync('ok')}catch(e){setSync('error')}
+ try{cloud=true;cloudId=uid;await pull();cloudReady=true;persist();setSync('ok')}catch(e){console.error('ChistyDom cloud init failed:',e);setSync('error',syncError(e))}
 }
 function dedupeNums(){const seen={};orders.slice().sort((a,b)=>num(a.ts||a.id)-num(b.ts||b.id)).forEach(o=>{if(!o.num)return;if(seen[o.num]){o.num=++seq;o.upd=Date.now()}else seen[o.num]=1})}
 async function pull(){
@@ -553,7 +554,7 @@ async function push(){
   const del=[...synced.keys()].filter(k=>!want.has(k)&&k!=='app');
   for(let i=0;i<del.length;i+=100){const part=del.slice(i,i+100);await remote.delMany(part);part.forEach(k=>synced.delete(k))}
   setSync('ok')
- }catch(e){setSync(e&&(e.code==='42501'||e.status===403)?'quota':'error')}
+ }catch(e){console.error('ChistyDom cloud push failed:',e);setSync('error',syncError(e))}
  pushing=false;if(again){again=false;pushSoon()}}
 
 /* ---------- v3: Telegram, клиенты, графики, сообщения, CSV ---------- */
@@ -565,7 +566,7 @@ function syncNative(){const T=TG();if(!T)return;const calc=$('calcPage').classLi
  document.body.classList.toggle('tgmain',!!(calc&&has))}
 function initNative(){const T=TG();
  if(T){try{T.MainButton.setParams({color:'#f28a24',text_color:'#1b140d'});T.MainButton.onClick(()=>{if(saveCurrent())toast('Заказ сохранён')});T.BackButton.onClick(()=>showPage('ordersPage'))}catch(e){}}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudReady&&!pushing)pull().then(()=>persist()).catch(()=>{})});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudReady&&!pushing)pull().then(()=>persist()).catch(e=>{console.error('ChistyDom cloud refresh failed:',e);setSync('error',syncError(e))})});
  syncNative()}
 function maskPhone(v,type){
  const raw=String(v);if(/^\s*\+/.test(raw)&&!/^\s*\+7/.test(raw))return raw;
