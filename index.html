@@ -208,7 +208,8 @@ canvas{max-width:100%}
 </section>
 </main>
 <div class="modal" id="auth" hidden style="z-index:80;background:#0b0c0d"><div class="mbox"><h2 style="margin-top:0">Чистый Дом PRO</h2><p class="muted">Вход для мастера</p><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email" autocapitalize="none"><input id="aPass" type="password" autocomplete="current-password" placeholder="Пароль (от 6 символов)" style="margin-top:9px"><div class="hint" id="aMsg" style="min-height:20px"></div><div class="row"><button class="btn" id="aIn" type="button">Войти</button><button class="btn ghost" id="aUp" type="button">Создать аккаунт</button></div></div></div>
-<div class="modal" id="paywall" hidden style="z-index:90"><div class="mbox"><h2 style="margin-top:0">Пробный период закончился</h2><p>Чтобы продолжить вести заказы, оформите подписку. Ваши данные сохранены и будут доступны сразу после оплаты.</p><div class="row"><a class="btn" id="payBtn" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Оформить подписку</a><button class="btn ghost" id="payOut" type="button">Выйти</button></div></div></div>
+<div class="modal" id="paywall" hidden style="z-index:90"><div class="mbox"><h2 style="margin-top:0">Пробный период закончился</h2><p>Чтобы продолжить вести заказы, оформите подписку. Ваши данные сохранены и будут доступны сразу после оплаты.</p><div class="row"><button class="btn ghost" id="payBackup" type="button">Скачать копию моих данных</button></div>
+<div class="row"><a class="btn" id="payBtn" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Оформить подписку</a><button class="btn ghost" id="payOut" type="button">Выйти</button></div></div></div>
 <div class="modal" id="modal" hidden><div class="mbox"><p id="mmsg"></p><div class="row"><button class="btn ghost" id="mno" type="button">Отмена</button><button class="btn" id="myes" type="button">Да</button></div></div></div>
 <div class="modal" id="zoom" hidden><img id="zimg" alt=""></div>
 <div class="toast act" id="undoBar"><span id="undoMsg"></span><button type="button" id="undoBtn" class="chip" style="margin-left:10px">Отменить</button></div>
@@ -219,6 +220,7 @@ window.startApp=function(uid){
 'use strict';
 const sb=window.SB,PFX='cd_'+uid+'_';
 const localStorage={getItem:k=>window.localStorage.getItem(PFX+k),setItem:(k,v)=>window.localStorage.setItem(PFX+k,v)};
+try{if(uid!=='local'){const W=window.localStorage;if(W.getItem(PFX+'cd_orders_v3')==null&&W.getItem(PFX+'cd_prices_v3')==null){Object.keys(W).filter(k=>k.indexOf('cd_local_')===0).forEach(k=>W.setItem(PFX+k.slice(9),W.getItem(k)))}}}catch(e){}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const $=id=>document.getElementById(id);
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
@@ -668,7 +670,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.data
 document.querySelectorAll('#categoryTabs button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;sel.item=0;autoSel.clear();document.querySelectorAll('#categoryTabs button').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
 $('ordFilter').innerHTML='<option value="">Все статусы</option>'+STATUSES.map(s=>`<option>${s}</option>`).join('');
 (()=>{let ch=false;orders.forEach(o=>{if(o.status==='Выполнен'&&!o.doneAt){o.doneAt=Date.now();o.upd=Date.now();ch=true}});if(ch)persist()})();
-applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();renderThumbs();initFinance();renderOrders();updateAll();initNative();cloudInit();
+applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();renderThumbs();initFinance();renderOrders();updateAll();window.cdBackup=backup;initNative();cloudInit();
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -690,7 +692,7 @@ applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();r
   if(prof&&!active){$('payBtn').href=C.PAY_URL||'#';$('paywall').hidden=false}
  }
  const out=async()=>{await sb.auth.signOut();location.reload()};
- $('signOutBtn').onclick=out;$('payOut').onclick=out;
+ $('signOutBtn').onclick=out;$('payOut').onclick=out;$('payBackup').onclick=()=>{if(window.cdBackup)window.cdBackup()};
  async function go(kind){
   const email=$('aEmail').value.trim(),password=$('aPass').value;
   if(!email||password.length<6){msg('Введи email и пароль от 6 символов');return}
