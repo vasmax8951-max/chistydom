@@ -211,6 +211,7 @@ canvas{max-width:100%}
 <div class="modal" id="auth" hidden style="z-index:80;background:#0b0c0d"><div class="mbox"><h2 style="margin-top:0">Чистый Дом PRO</h2><p class="muted">Вход для мастера</p><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email" autocapitalize="none"><input id="aPass" type="password" autocomplete="current-password" placeholder="Пароль (от 6 символов)" style="margin-top:9px"><div class="hint" id="aMsg" style="min-height:20px"></div><div class="row"><button class="btn" id="aIn" type="button">Войти</button><button class="btn ghost" id="aUp" type="button">Создать аккаунт</button></div></div></div>
 <div class="modal" id="paywall" hidden style="z-index:90"><div class="mbox"><h2 style="margin-top:0">Пробный период закончился</h2><p>Чтобы продолжить вести заказы, оформите подписку. Ваши данные сохранены и будут доступны сразу после оплаты.</p><div class="row"><button class="btn ghost" id="payBackup" type="button">Скачать копию моих данных</button></div>
 <div class="row"><a class="btn" id="payBtn" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Оформить подписку</a><button class="btn ghost" id="payOut" type="button">Выйти</button></div></div></div>
+<div class="modal" id="onb" hidden style="z-index:70"><div class="mbox" id="onbBox" style="max-height:92vh;overflow:auto"></div></div>
 <div class="modal" id="modal" hidden><div class="mbox"><p id="mmsg"></p><div class="row"><button class="btn ghost" id="mno" type="button">Отмена</button><button class="btn" id="myes" type="button">Да</button></div></div></div>
 <div class="modal" id="zoom" hidden><img id="zimg" alt=""></div>
 <div class="toast act" id="undoBar"><span id="undoMsg"></span><button type="button" id="undoBtn" class="chip" style="margin-left:10px">Отменить</button></div>
@@ -513,10 +514,21 @@ const remote={
  async list(){const {data,error}=await sb.from('docs').select('key,json').eq('user_id',uid);if(error)throw error;return (data||[]).map(r=>({id:r.key,json:r.json}))},
  async setMany(rows){const payload=rows.map(r=>({user_id:uid,key:r[0],json:r[1],updated_at:new Date().toISOString()}));const {error}=await sb.from('docs').upsert(payload,{onConflict:'user_id,key'});if(error)throw error},
  async delMany(keys){const {error}=await sb.from('docs').delete().eq('user_id',uid).in('key',keys);if(error)throw error}};
+const OB=[['furniture',0],['furniture',1],['furniture',4],['furniture',8],['rugs',1],['curtains',0],['auto',0]];
+function maybeOnboard(){if(localStorage.getItem('cd_onb_v1')||company.onb||company.phone||orders.length)return;onbStep(1)}
+function onbStep(n){
+ const dots='<div style="display:flex;gap:6px;justify-content:center;margin:16px 0 0">'+[1,2,3].map(i=>`<i style="width:8px;height:8px;border-radius:50%;background:${i===n?'#f28a24':'#444'}"></i>`).join('')+'</div>';
+ let h='';
+ if(n===1)h=`<h2 style="margin-top:0">Добро пожаловать!</h2><p class="muted">Настроим приложение за минуту. Эти данные попадут в счёт клиенту.</p><label>Название компании</label><input id="ob_name" value="${safe(company.name)}"><label>Телефон для счёта</label><input id="ob_phone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" value="${safe(company.phone||'')}"><label>Адрес или сайт (необязательно)</label><input id="ob_addr" value="${safe(company.address||'')}"><div class="row"><button class="btn ghost" type="button" data-a="obskip">Пропустить</button><button class="btn" type="button" data-a="obnext" data-v="1">Далее</button></div>`;
+ else if(n===2)h=`<h2 style="margin-top:0">Проверь цены</h2><p class="muted">Поставь свои цены на главные услуги. Остальное можно изменить во вкладке «Прайс».</p>`+OB.map(([k,i])=>{const r=prices[k]&&prices[k][i];return r?`<label>${safe(r[0])}, ₽</label><input data-ob="${k}:${i}" type="number" inputmode="decimal" value="${r[1]}">`:''}).join('')+`<div class="row"><button class="btn ghost" type="button" data-a="obnext" data-v="s">Оставить как есть</button><button class="btn" type="button" data-a="obnext" data-v="2">Сохранить</button></div>`;
+ else h=`<h2 style="margin-top:0">Всё готово!</h2><p>Как пользоваться:</p><p class="muted" style="line-height:1.7">1. Выбери услугу и нажми «Добавить в смету».<br>2. Укажи имя и телефон клиента и нажми «Сохранить заказ».<br>3. «Сохранить в PDF» и отправь счёт клиенту.</p><div class="row"><button class="btn" type="button" data-a="obfinish">Создать первый заказ</button></div>`;
+ $('onbBox').innerHTML=h+dots;$('onb').hidden=false}
+function onbClose(){company.onb=1;try{localStorage.setItem('cd_onb_v1','1')}catch(e){}persist();$('onb').hidden=true}
 async function cloudInit(){
- if(!sb){setSync('local');return}
+ if(!sb){setSync('local');maybeOnboard();return}
  setSync('init');
  try{cloud=true;cloudId=uid;await pull();cloudReady=true;persist();setSync('ok')}catch(e){console.error('ChistyDom cloud init failed:',e);setSync('error',syncError(e))}
+ maybeOnboard()
 }
 function dedupeNums(){const seen={};orders.slice().sort((a,b)=>num(a.ts||a.id)-num(b.ts||b.id)).forEach(o=>{if(!o.num)return;if(seen[o.num]){o.num=++seq;o.upd=Date.now()}else seen[o.num]=1})}
 async function pull(){
@@ -628,7 +640,12 @@ document.addEventListener('click',async e=>{
  else if(a==='odel')softDelete(i);
  else if(a==='padd'){collectPrices();const n=$('n_'+g).value.trim();if(!n){toast('Введи название');return}prices[g].push([n,Math.max(0,num($('p_'+g).value))]);afterPrices();toast('Позиция добавлена')}
  else if(a==='pdel'){collectPrices();if(await ask('Удалить «'+prices[g][i][0]+'»?')){prices[g].splice(i,1);afterPrices()}}
-else if(a==='otab')setOrdTab(b.dataset.v);
+else if(a==='obskip'||a==='obfinish'){onbClose();if(a==='obfinish')showPage('calcPage')}
+ else if(a==='obnext'){const v=b.dataset.v;
+  if(v==='1'){const g=id=>$(id).value.trim();company=Object.assign({},company,{name:g('ob_name')||company.name,phone:g('ob_phone'),address:g('ob_addr')});persist();applyCompany();renderPrices();onbStep(2)}
+  else if(v==='2'){document.querySelectorAll('#onbBox [data-ob]').forEach(inp=>{const p=inp.dataset.ob.split(':'),r=prices[p[0]]&&prices[p[0]][+p[1]];if(r)r[1]=Math.max(0,num(inp.value))});afterPrices();onbStep(3)}
+  else onbStep(3)}
+ else if(a==='otab')setOrdTab(b.dataset.v);
  else if(a==='cnew')newForClient(b.dataset.k);
  else if(a==='msg'){if(msgPanel.get(i)===b.dataset.k)msgPanel.delete(i);else msgPanel.set(i,b.dataset.k);renderOrders()}
  else if(a==='expedit'){const e=expenses.find(x=>x.id===i);if(e){editExp=e.id;fillCats(e.cat);$('exAmt').value=e.amount;$('exDate').value=e.date;$('exNote').value=e.note||'';$('addExpBtn').textContent='Сохранить изменения';$('exAmt').scrollIntoView({behavior:'smooth',block:'center'})}}
@@ -655,7 +672,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='finMonth')renderFinance();
  else if(t.id==='ordFilter')renderOrders();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='discount'||t.id==='distance'||t.id==='prepay')updateAll();if(t.id==='rugL'){rugL=t.value;rugHint()}if(t.id==='rugW'){rugW=t.value;rugHint()}if(t.id==='phone')t.value=maskPhone(t.value,e.inputType);if(t.id==='phone'||t.id==='client'){t.classList.remove('bad');clientHint()}if(t.id==='cliSearch')renderClients();if(t.id==='ordSearch')renderOrders();if(t.id==='quantity')curQty=Math.max(1,Math.floor(num(t.value))||1)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='discount'||t.id==='distance'||t.id==='prepay')updateAll();if(t.id==='rugL'){rugL=t.value;rugHint()}if(t.id==='rugW'){rugW=t.value;rugHint()}if(t.id==='phone'||t.id==='ob_phone')t.value=maskPhone(t.value,e.inputType);if(t.id==='phone'||t.id==='client'){t.classList.remove('bad');clientHint()}if(t.id==='cliSearch')renderClients();if(t.id==='ordSearch')renderOrders();if(t.id==='quantity')curQty=Math.max(1,Math.floor(num(t.value))||1)});
 $('addBtn').onclick=addItem;
 $('invoiceBtn').onclick=showInvoice;
 $('saveOrderBtn').onclick=()=>{if(saveCurrent())toast('Заказ сохранён')};
@@ -704,7 +721,22 @@ applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();r
  }
  $('aIn').onclick=()=>go('in');$('aUp').onclick=()=>go('up');
  const {data}=await sb.auth.getSession();
- if(data&&data.session)enter(data.session);else $('auth').hidden=false;
+ if(data&&data.session){enter(data.session);return}
+ const T=window.Telegram&&Telegram.WebApp;
+ if(T&&T.initData){
+  $('auth').hidden=false;msg('Входим через Telegram…');
+  try{
+   const r=await fetch(C.SUPABASE_URL+'/functions/v1/tg-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.SUPABASE_ANON_KEY},body:JSON.stringify({initData:T.initData})});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||!j.token_hash)throw new Error(j.error||('HTTP '+r.status));
+   let v=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'email'});
+   if(v.error)v=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
+   if(v.error)throw v.error;
+   if(v.data&&v.data.session){enter(v.data.session);return}
+   throw new Error('нет сессии')
+  }catch(e){console.error('Telegram login failed',e);msg('Вход через Telegram не удался ('+(e.message||e)+'). Войдите по email.');return}
+ }
+ $('auth').hidden=false;
 })();
 </script>
 
