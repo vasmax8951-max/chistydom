@@ -115,6 +115,7 @@ canvas{max-width:100%}
 </head>
 <body>
 <header><div class="head"><div class="logo">✦</div><div><h1 id="hName">Чистый Дом</h1><div class="tag" id="hTag">ПРОФЕССИОНАЛЬНАЯ ХИМЧИСТКА</div></div><div class="headnote">РАСЧЁТ<br>ЗАКАЗА</div></div></header>
+<script>try{var h=JSON.parse(localStorage.getItem('cd_hdr')||'null');if(h&&h.n){document.getElementById('hName').textContent=h.n;document.getElementById('hTag').textContent=(h.t||'').toUpperCase();document.title=h.n+' — калькулятор'}}catch(e){}</script>
 <main>
 <nav class="no-print"><button class="active" data-page="calcPage">Калькулятор</button><button data-page="ordersPage">Заказы</button><button data-page="pricesPage">Прайс</button><button data-page="financePage">Финансы</button></nav>
 <section id="calcPage" class="page active">
@@ -447,7 +448,7 @@ function renderPrices(){
 function collectPrices(){document.querySelectorAll('#priceEditor [data-g][data-f]').forEach(i=>{const r=prices[i.dataset.g][Number(i.dataset.i)];if(!r)return;if(i.dataset.f==='n')r[0]=i.value.trim()||'Без названия';else r[1]=Math.max(0,num(i.value))})}
 function afterPrices(){optSel.forEach((v,k)=>{const r=prices.options.find(x=>x[0]===k);if(r)optSel.set(k,r[1])});persist();renderPrices();renderCatalog();renderOptions();updateAll()}
 function saveCompany(){const g=id=>$(id).value.trim();company={name:g('co_name')||'Чистый Дом',tag:g('co_tag'),phone:g('co_phone'),address:g('co_addr'),extra:g('co_extra'),footer:g('co_footer'),travelBase:Math.max(0,num($('co_tbase').value)),travelKm:Math.max(0,num($('co_tkm').value)),rugM2:Math.max(0,num($('co_rug').value)),remindMonths:Math.max(1,Math.floor(num($('co_rem').value))||6),remindText:g('co_remtext')||defCompany.remindText,payUrl:g('co_pay'),reviewUrl:g('co_review'),expCats:company.expCats||[]};if(persist()){applyCompany();renderOptions();updateAll();toast('Данные компании сохранены')}}
-function applyCompany(){$('hName').textContent=company.name;$('hTag').textContent=company.tag.toUpperCase();document.title=company.name+' — калькулятор'}
+function applyCompany(){$('hName').textContent=company.name;$('hTag').textContent=company.tag.toUpperCase();document.title=company.name+' — калькулятор';try{window.localStorage.setItem('cd_hdr',JSON.stringify({n:company.name,t:company.tag}))}catch(e){}}
 
 /* ---------- резервные копии ---------- */
 function backup(){
@@ -683,11 +684,11 @@ applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();r
  const msg=t=>{$('aMsg').textContent=t};
  async function enter(session){
   $('auth').hidden=true;const uid=session.user.id;
+  window.startApp(uid);
+  $('accountCard').hidden=false;$('accountEmail').textContent='Аккаунт: '+(session.user.email||'');
   let prof=null;try{const r=await sb.from('profiles').select('sub_status,trial_ends').eq('id',uid).maybeSingle();prof=r.data}catch(e){}
   const left=prof&&prof.trial_ends?Math.ceil((new Date(prof.trial_ends)-Date.now())/864e5):null;
   const paid=prof&&prof.sub_status==='active',active=paid||(left!==null&&left>0);
-  window.startApp(uid);
-  $('accountCard').hidden=false;$('accountEmail').textContent='Аккаунт: '+(session.user.email||'');
   $('planState').textContent=paid?'Подписка активна':(active&&left!==null?'Пробный период: осталось '+left+' дн.':'');
   if(prof&&!active){$('payBtn').href=C.PAY_URL||'#';$('paywall').hidden=false}
  }
