@@ -727,8 +727,8 @@ applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();r
   $('auth').hidden=false;msg('Входим через Telegram…');
   try{
    const r=await fetch(C.SUPABASE_URL+'/functions/v1/tg-with',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.SUPABASE_ANON_KEY},body:JSON.stringify({initData:T.initData})});
-   const j=await r.json().catch(()=>({}));
-   if(!r.ok||!j.token_hash)throw new Error(j.error||('HTTP '+r.status));
+   const raw=await r.text();let j={};try{j=raw?JSON.parse(raw):{}}catch(_){j={response:raw}}
+   if(!r.ok||!j.token_hash){const detail=j.error||j.message||j.response||JSON.stringify(j);throw new Error('HTTP '+r.status+' — '+detail)}
    let v=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'email'});
    if(v.error)v=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
    if(v.error)throw v.error;
