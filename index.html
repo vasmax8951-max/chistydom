@@ -63,6 +63,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--orange);box-shadow:0 
 .totals{background:linear-gradient(135deg,#242629,#17191b);border:1px solid #69401f;border-left:4px solid var(--orange);border-radius:17px;padding:16px;margin-top:14px}
 .totalrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;color:#c3c2bf;font-size:13px}.totalrow.final{border-top:1px solid #45413c;margin-top:8px;padding-top:13px;color:#fff;font-size:20px;font-weight:900}.totalrow.final b{color:#ff9d3e;font-size:24px}
 .order{border:1px solid #3b3e42;background:#1c1e21;border-radius:15px;padding:13px;margin:9px 0}.order-top{display:flex;justify-content:space-between;gap:8px;font-weight:800}.order-actions{display:flex;gap:7px;margin-top:10px}.order-actions button{flex:1;min-height:39px;border-radius:10px;border:1px solid #494c50;background:#282a2e;color:#ffb05d;font-weight:750;font-size:12px}
+.today-panel{position:relative;overflow:hidden;margin:12px 0 16px;padding:19px;border:1px solid #87501f;border-radius:23px;background:radial-gradient(ellipse at 100% 0%,#9a541f70,transparent 52%),radial-gradient(ellipse at 0% 100%,#3b291c66,transparent 45%),linear-gradient(145deg,#30251d,#1a1c20 72%);box-shadow:0 14px 34px #0006}
+.today-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}.today-head h2{margin:5px 0 0;font-size:25px;line-height:1.15;letter-spacing:-.7px}.today-eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:850;color:#ffad5a}.today-mark{font-size:10px;color:#ffbd7d;border:1px solid #71451f;background:#382719;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.today-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.today-metric{min-width:0;padding:13px 10px;border:1px solid #51483f;background:linear-gradient(155deg,#202124,#17191c);border-radius:16px;box-shadow:inset 0 1px #ffffff08}.today-metric span{display:block;color:#c5bdb5;font-size:10px;line-height:1.3;min-height:27px}.today-metric b{display:block;margin-top:7px;color:#ffad55;font-size:22px;letter-spacing:-.6px;overflow-wrap:anywhere}.today-foot{margin-top:14px;padding:12px 13px;border:1px solid #554331;border-radius:13px;background:#17191c99;color:#d0c4b8;font-size:12px;line-height:1.45}.today-next{display:flex;align-items:center;gap:11px;margin-top:12px;padding:13px;border-radius:15px;background:#17191c;border:1px solid #4a4036}.today-next-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#3a2819;color:#ffad55;font-size:19px}.today-next-main{min-width:0;flex:1}.today-next-main b{display:block;font-size:13px}.today-next-main span{display:block;margin-top:4px;color:#aaa9a6;font-size:11px;overflow-wrap:anywhere}.today-next-time{color:#ffad55;font-weight:850;font-size:13px;white-space:nowrap}
+@media(max-width:360px){.today-panel{padding:14px}.today-metric{padding:9px 7px}.today-metric span{font-size:9px}.today-metric b{font-size:16px}}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.kpi{padding:13px;border:1px solid #5b3b20;background:#29231d;border-radius:14px}.kpi b{display:block;color:#ffab55;font-size:20px;margin-top:5px}
 .invoice{background:#fff;color:#1a1a1a;border-radius:15px;padding:18px;margin-top:14px}.invoice h2{color:#242424;text-align:center;font-size:20px}.invoice .inv-sub{text-align:center;color:#666;font-size:11px}.invoice table{width:100%;border-collapse:collapse;font-size:12px;margin:15px 0}.invoice th,.invoice td{padding:8px 4px;border-bottom:1px solid #ddd;text-align:left;color:#222}.invoice th:last-child,.invoice td:last-child{text-align:right}.invoice .inv-total{text-align:right;font-size:22px;font-weight:900;margin-top:14px;color:#111}.invoice .inv-meta{font-size:12px;color:#444;line-height:1.65;margin-top:15px}
 .hint{font-size:11px;color:#9c9d9e;line-height:1.5;margin:8px 2px}
@@ -234,7 +238,16 @@ h1{font-size:18px;letter-spacing:-.3px;line-height:1.1}
   </div>
   <input id="cliSearch" type="search" placeholder="Поиск клиента: имя или телефон" style="margin-top:10px"><div id="cliList" style="margin-top:10px"></div>
  </div>
- <div class="card"><h2>Статистика</h2><div class="kpis"><div class="kpi"><span class="muted">Всего заказов</span><b id="orderCount">0</b></div><div class="kpi"><span class="muted">Выручка выполненных</span><b id="revenue">0 ₽</b></div><div class="kpi"><span class="muted">Не оплачено клиентами</span><b id="debt">0 ₽</b></div><div class="kpi"><span class="muted">Визитов впереди</span><b id="visitsCount">0</b></div></div></div>
+ <div class="today-panel" id="todayPanel">
+  <div class="today-head"><div><div class="today-eyebrow">РАБОЧИЙ ДЕНЬ</div><h2 id="todayDate">Сегодня</h2></div><span class="today-mark">● На контроле</span></div>
+  <div class="today-metrics">
+   <div class="today-metric"><span>Выезды сегодня</span><b id="todayVisits">0</b></div>
+   <div class="today-metric"><span>Плановая сумма</span><b id="todayRevenue">0 ₽</b></div>
+   <div class="today-metric"><span>Заказы в работе</span><b id="activeOrders">0</b></div>
+  </div>
+  <div class="today-next" id="todayNext"><div class="today-next-icon">↗</div><div class="today-next-main"><b>Следующий выезд</b><span>Здесь появится ближайший запланированный заказ</span></div></div><div class="today-foot" id="todayHint">Твоя рабочая сводка на сегодня</div>
+ </div>
+ <div class="card"><h2>Общая статистика</h2><div class="kpis"><div class="kpi"><span class="muted">Всего заказов</span><b id="orderCount">0</b></div><div class="kpi"><span class="muted">Выручка выполненных</span><b id="revenue">0 ₽</b></div><div class="kpi"><span class="muted">Не оплачено клиентами</span><b id="debt">0 ₽</b></div><div class="kpi"><span class="muted">Визитов впереди</span><b id="visitsCount">0</b></div></div></div>
  <div class="muted" id="planState" style="margin:2px 2px 0;font-size:12px;color:#ffb36b"></div>
  <div class="muted" id="syncState" style="margin:2px 2px 0;font-size:12px"></div>
  <div class="card"><h2>Ближайшие визиты</h2><div id="schedList"></div></div>
@@ -440,10 +453,23 @@ function renderReminders(){
  const m=Math.max(1,num(company.remindMonths)||6),now=new Date();
  const l=orders.filter(o=>o.status==='Выполнен'&&!o.reminded&&phoneDigits(o.phone)).filter(o=>{const d=new Date(o.doneAt||o.ts||o.id);d.setMonth(d.getMonth()+m);return d<=now});
  $('remList').innerHTML=l.length?l.map(o=>{const nm=String(o.client||'').split(' ')[0]||'добрый день',txt=String(company.remindText).replace(/\{name\}/g,nm).replace(/\{months\}/g,Math.max(1,Math.round((now-new Date(o.doneAt||o.ts||o.id))/(30.4*864e5))));return `<div class="line-item"><div class="line-main"><strong>${safe(o.client||'Без имени')}</strong><small>Выполнен ${new Date(o.doneAt||o.ts||o.id).toLocaleDateString('ru-RU')}</small></div>${msgrLinks(o,txt,'chip')}<button type="button" class="chip" data-a="remdone" data-i="${o.id}">Готово ✓</button></div>`}).join(''):'<div class="muted">Пока никому не пора напоминать.</div>'}
+function renderTodayPanel(){
+ const now=new Date(),key=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const today=orders.filter(o=>o.visit&&String(o.visit).slice(0,10)===key&&!['Отменён','Выполнен'].includes(o.status));
+ const active=orders.filter(o=>!['Отменён','Выполнен'].includes(o.status));
+ $('todayDate').textContent=now.toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'long'});
+ $('todayVisits').textContent=today.length;
+ $('todayRevenue').textContent=money(today.reduce((sum,o)=>sum+totals(o).total,0));
+ $('activeOrders').textContent=active.length;
+ const upcoming=orders.filter(o=>o.visit&&!['Отменён','Выполнен'].includes(o.status)&&new Date(o.visit).getTime()>=Date.now()-3600e3).sort((a,b)=>new Date(a.visit)-new Date(b.visit))[0];
+ $('todayNext').innerHTML=upcoming?`<div class="today-next-icon">↗</div><div class="today-next-main"><b>Следующий выезд · ${safe(upcoming.client||'Клиент')}</b><span>${safe(upcoming.address||'Адрес не указан')} · заказ № ${upcoming.num||upcoming.id}</span></div><div class="today-next-time">${fmtVisit(upcoming.visit)}</div>`:`<div class="today-next-icon">✓</div><div class="today-next-main"><b>Ближайших выездов нет</b><span>Когда появится заказ с датой визита, он отобразится здесь</span></div>`;
+ $('todayHint').textContent=today.length?`Сегодня запланировано ${today.length} ${today.length===1?'выезд':today.length<5?'выезда':'выездов'}. Сводка обновляется автоматически.`:'На сегодня пока нет запланированных выездов. Сводка обновится после добавления визита.';
+}
 function renderOrders(){
  if(typeof ordTab!=='undefined'&&ordTab==='clients')renderClients();
  const f=$('ordFilter').value,q=($('ordSearch').value||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
  const list=orders.filter(o=>(!f||o.status===f)&&(!q||[o.num,o.id,o.client,o.phone,o.address].join(' ').toLowerCase().includes(q)||(qd.length>=3&&phoneDigits(o.phone).includes(qd))));
+ renderTodayPanel();
  $('orderCount').textContent=orders.length;$('revenue').textContent=money(orders.filter(o=>o.status==='Выполнен').reduce((a,o)=>a+totals(o).total,0));
  $('debt').textContent=money(orders.filter(o=>o.status!=='Отменён').reduce((a,o)=>a+totals(o).due,0));
  $('ordersList').innerHTML=list.length?list.map(orderCard).join(''):'<div class="empty">Заказов не найдено.</div>';
