@@ -115,7 +115,7 @@ canvas{max-width:100%}
 
 /* Mobile-first bottom navigation */
 .top-nav{display:flex}
-.bottom-nav,.more-sheet{display:none}
+.bottom-nav{display:none}
 @media(max-width:700px){
  .top-nav{display:none!important}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -126,14 +126,7 @@ canvas{max-width:100%}
  .bottom-nav button.active{color:#ffad5a;background:#332619}
  .bottom-nav button.create{margin-top:-20px;min-height:62px;border-radius:18px;background:linear-gradient(145deg,#f28a24,#ffad55);color:#21170d;box-shadow:0 5px 16px #f28a2444;font-size:10px}
  .bottom-nav button.create .nav-ico{font-size:27px;line-height:27px}
- .more-sheet{display:block;position:fixed;inset:0;z-index:75;background:#0009;opacity:0;pointer-events:none;transition:opacity .18s}
- .more-sheet.open{opacity:1;pointer-events:auto}
- .more-panel{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:16px;border:1px solid #3b3e42;border-radius:22px;background:#1b1d20;box-shadow:0 12px 40px #000b;transform:translateY(12px);transition:transform .18s}
  .more-sheet.open .more-panel{transform:translateY(0)}
- .more-panel h3{margin:0 0 12px;color:#ffad5a}
- .more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .more-grid button{min-height:50px;border:1px solid #393c40;border-radius:14px;background:#25282c;color:#eee;font-size:14px;font-weight:700}
- .more-grid button:active{background:#3a2a1c}
  /* Toasts must stay visibly above Telegram's fixed bottom navigation */
  #toast,.toast.act{
    position:fixed !important;
@@ -284,11 +277,6 @@ h1{font-size:18px;letter-spacing:-.3px;line-height:1.1}
  <button type="button" data-bottom="finance" data-page="financePage" aria-label="Финансы"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg><span class="lbl">Финансы</span></button>
  <button type="button" data-bottom="more" aria-label="Ещё"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span class="lbl">Ещё</span></button>
 </nav>
-<div class="more-sheet no-print" id="moreSheet" aria-hidden="true">
- <div class="more-panel"><h3>Дополнительно</h3><div class="more-grid">
-  <button type="button" data-more-page="pricesPage">Прайс и настройки компании</button>
- </div></div>
-</div>
 <div class="modal" id="auth" hidden style="z-index:80;background:#0b0c0d"><div class="mbox"><h2 style="margin-top:0">Чистый Дом PRO</h2><p class="muted">Вход для мастера</p><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email" autocapitalize="none"><input id="aPass" type="password" autocomplete="current-password" placeholder="Пароль (от 6 символов)" style="margin-top:9px"><div class="hint" id="aMsg" style="min-height:20px"></div><div class="row"><button class="btn" id="aIn" type="button">Войти</button><button class="btn ghost" id="aUp" type="button">Создать аккаунт</button></div></div></div>
 <div class="modal" id="paywall" hidden style="z-index:90"><div class="mbox"><h2 style="margin-top:0">Пробный период закончился</h2><p>Чтобы продолжить вести заказы, оформите подписку. Ваши данные сохранены и будут доступны сразу после оплаты.</p><div class="row"><button class="btn ghost" id="payBackup" type="button">Скачать копию моих данных</button></div>
 <div class="row"><a class="btn" id="payBtn" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Оформить подписку</a><button class="btn ghost" id="payOut" type="button">Выйти</button></div></div></div>
@@ -743,7 +731,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-bottom],[data-more-page],[data-more-close]');if(!b)return;
  if(b.hasAttribute('data-bottom')){
   const a=b.dataset.bottom;
-  if(a==='more'){const sh=document.getElementById('moreSheet');sh.classList.add('open');sh.setAttribute('aria-hidden','false');return}
+  if(a==='more'){showPage('pricesPage');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x===b));return}
   if(a==='clients'){showPage('ordersPage');setOrdTab('clients');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x===b));return}
   if(a==='orders'){showPage('ordersPage');setOrdTab('orders');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x===b));return}
   if(a==='create'){showPage('calcPage');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x===b));return}
@@ -752,7 +740,6 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-more-close')){const sh=document.getElementById('moreSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true');return}
  if(b.hasAttribute('data-more-page')){showPage(b.dataset.morePage);if(b.dataset.moreClients)setOrdTab('clients');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x.dataset.bottom==='more'));return}
 });
-document.getElementById('moreSheet').addEventListener('click',e=>{if(e.target.id==='moreSheet'){e.currentTarget.classList.remove('open');e.currentTarget.setAttribute('aria-hidden','true')}});
 document.addEventListener('click',async e=>{
  const cp=e.target.closest('[data-copy]');if(cp&&navigator.clipboard)navigator.clipboard.writeText(cp.dataset.copy).then(()=>toast('Текст сообщения скопирован — вставь его в чат',3500),()=>{});
  const b=e.target.closest('[data-a]');if(!b)return;
