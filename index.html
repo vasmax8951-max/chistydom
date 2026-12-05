@@ -94,7 +94,7 @@ input[type=file]{padding:10px}
 .chips .x,.chip.x{padding:0 11px;border-color:#71312c;background:#321d1c;color:#ff8d80}
 .badge{font-size:11px;border-radius:20px;padding:3px 9px;font-weight:800;display:inline-block}.badge.ok{background:#253b30;color:#7fd8a0}.badge.warn{background:#3a2622;color:#ff9b8d}
 .order-actions{flex-wrap:wrap}.order-actions a{flex:1;min-width:30%;min-height:39px;border-radius:10px;border:1px solid #494c50;background:#282a2e;color:#ffb05d;font-weight:750;font-size:12px;display:grid;place-items:center;text-decoration:none}
-.client-history{margin-top:11px;padding-top:10px;border-top:1px solid #34373b}.client-history-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #303337}.client-history-row:last-child{border-bottom:0}.client-history-main{flex:1;min-width:0}.client-history-main strong{display:block;font-size:12px}.client-history-main small{display:block;color:#a2a3a5;font-size:11px;margin-top:3px}.client-history-sum{text-align:right;white-space:nowrap;font-size:12px;font-weight:800;color:#ffad5a}.client-history-row button{border:1px solid #684321;background:#30251c;color:#ffb36b;border-radius:9px;min-height:36px;padding:0 10px;font-size:11px;font-weight:750}
+.client-form{display:grid;gap:9px;margin-top:12px}.client-form[hidden]{display:none}.client-form .grid{gap:8px}.client-meta{font-size:11px;color:#a2a3a5;margin-top:5px}.client-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.client-actions button{min-height:38px;padding:0 11px;border-radius:10px;border:1px solid #684321;background:#30251c;color:#ffb36b;font-weight:750;font-size:12px}.client-history{margin-top:11px;padding-top:10px;border-top:1px solid #34373b}.client-history-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #303337}.client-history-row:last-child{border-bottom:0}.client-history-main{flex:1;min-width:0}.client-history-main strong{display:block;font-size:12px}.client-history-main small{display:block;color:#a2a3a5;font-size:11px;margin-top:3px}.client-history-sum{text-align:right;white-space:nowrap;font-size:12px;font-weight:800;color:#ffad5a}.client-history-row button{border:1px solid #684321;background:#30251c;color:#ffb36b;border-radius:9px;min-height:36px;padding:0 10px;font-size:11px;font-weight:750}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.thumb{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:1px solid #414449}.thumb img{width:100%;height:100%;object-fit:cover}
 .thumb span{position:absolute;left:0;bottom:0;right:0;font-size:10px;text-align:center;background:#000a;color:#ffb36b}.thumb button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;padding:0}
 label.filebtn{display:grid;place-items:center;margin:0;font-size:15px;color:#ddd;min-height:51px;border-radius:14px}
@@ -134,6 +134,8 @@ canvas{max-width:100%}
  .more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .more-grid button{min-height:50px;border:1px solid #393c40;border-radius:14px;background:#25282c;color:#eee;font-size:14px;font-weight:700}
  .more-grid button:active{background:#3a2a1c}
+ /* Toasts must never be covered by the fixed bottom navigation */
+ #toast,.toast.act{bottom:calc(112px + env(safe-area-inset-bottom)) !important;z-index:100 !important;max-width:calc(100% - 32px)}
 }
 
 /* ===== Новый вид: шапка и нижнее меню ===== */
@@ -222,7 +224,15 @@ h1{font-size:18px;letter-spacing:-.3px;line-height:1.1}
 </section>
 <section id="ordersPage" class="page">
  <div class="seg" id="ordTabs" data-keep><button type="button" class="on" data-a="otab" data-v="orders">Заказы</button><button type="button" data-a="otab" data-v="clients">Клиенты</button></div>
- <div id="clientsView" data-keep hidden><input id="cliSearch" type="search" placeholder="Поиск клиента: имя или телефон"><div id="cliList" style="margin-top:10px"></div></div>
+ <div id="clientsView" data-keep hidden>
+  <div class="row" style="align-items:center;justify-content:space-between"><div><h2 style="margin:0">Клиентская база</h2><div class="muted" id="clientsCount" style="font-size:12px;margin-top:4px">0 клиентов</div></div><button class="btn" type="button" data-a="client-new">＋ Добавить</button></div>
+  <div class="card client-form" id="clientForm" hidden><h3 id="clientFormTitle" style="margin:0">Новый клиент</h3>
+   <input id="clName" placeholder="Имя и фамилия"><input id="clPhone" type="tel" placeholder="Телефон">
+   <input id="clAddress" placeholder="Адрес"><div class="grid"><input id="clTg" placeholder="Telegram"><input id="clVk" placeholder="ВК"></div><input id="clMx" placeholder="MAX"><textarea id="clNotes" placeholder="Заметки о клиенте" rows="2"></textarea>
+   <div class="row"><button class="btn" type="button" data-a="client-save">Сохранить</button><button class="btn ghost" type="button" data-a="client-cancel">Отмена</button></div>
+  </div>
+  <input id="cliSearch" type="search" placeholder="Поиск клиента: имя или телефон" style="margin-top:10px"><div id="cliList" style="margin-top:10px"></div>
+ </div>
  <div class="card"><h2>Статистика</h2><div class="kpis"><div class="kpi"><span class="muted">Всего заказов</span><b id="orderCount">0</b></div><div class="kpi"><span class="muted">Выручка выполненных</span><b id="revenue">0 ₽</b></div><div class="kpi"><span class="muted">Не оплачено клиентами</span><b id="debt">0 ₽</b></div><div class="kpi"><span class="muted">Визитов впереди</span><b id="visitsCount">0</b></div></div></div>
  <div class="muted" id="planState" style="margin:2px 2px 0;font-size:12px;color:#ffb36b"></div>
  <div class="muted" id="syncState" style="margin:2px 2px 0;font-size:12px"></div>
@@ -267,11 +277,8 @@ h1{font-size:18px;letter-spacing:-.3px;line-height:1.1}
  <button type="button" data-bottom="more" aria-label="Ещё"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span class="lbl">Ещё</span></button>
 </nav>
 <div class="more-sheet no-print" id="moreSheet" aria-hidden="true">
- <div class="more-panel"><h3>Дополнительные разделы</h3><div class="more-grid">
-  <button type="button" data-more-page="pricesPage">Прайс</button>
-  <button type="button" data-more-page="financePage">Финансы</button>
-  <button type="button" data-more-page="ordersPage" data-more-clients="1">Клиенты</button>
-  <button type="button" data-more-close="1">Закрыть</button>
+ <div class="more-panel"><h3>Дополнительно</h3><div class="more-grid">
+  <button type="button" data-more-page="pricesPage">Прайс и настройки компании</button>
  </div></div>
 </div>
 <div class="modal" id="auth" hidden style="z-index:80;background:#0b0c0d"><div class="mbox"><h2 style="margin-top:0">Чистый Дом PRO</h2><p class="muted">Вход для мастера</p><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email" autocapitalize="none"><input id="aPass" type="password" autocomplete="current-password" placeholder="Пароль (от 6 символов)" style="margin-top:9px"><div class="hint" id="aMsg" style="min-height:20px"></div><div class="row"><button class="btn" id="aIn" type="button">Войти</button><button class="btn ghost" id="aUp" type="button">Создать аккаунт</button></div></div></div>
@@ -310,21 +317,22 @@ const TITLES={furniture:'Тип мебели',rugs:'Размер ковра',cur
 const defCompany={name:'Чистый Дом',tag:'Профессиональная химчистка',phone:'',address:'',extra:'',footer:'Спасибо, что выбрали «Чистый Дом»!',travelBase:500,travelKm:40,rugM2:600,remindMonths:6,remindText:'Здравствуйте, {name}! Это «Чистый Дом». Прошло уже {months} мес. с последней чистки — самое время освежить мебель и ковры. Записать вас на удобное время?',reviewUrl:'',payUrl:''};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let prices=load('cd_prices_v3',null),orders=load('cd_orders_v3',[]),company=Object.assign({},defCompany,load('cd_company_v1',{}));
-let expenses=load('cd_expenses_v1',[]),packages=load('cd_packages_v1',[]),photos=load('cd_photos_v1',{});
+let expenses=load('cd_expenses_v1',[]),packages=load('cd_packages_v1',[]),clients=load('cd_clients_v1',[]),photos=load('cd_photos_v1',{});
+if(!Array.isArray(clients))clients=[];
 if(!Array.isArray(expenses))expenses=[];if(!Array.isArray(packages))packages=[];if(!photos||typeof photos!=='object'||Array.isArray(photos))photos={};
 let seq=num((()=>{try{return localStorage.getItem('cd_seq_v1')}catch(e){return 0}})());
 if(!Array.isArray(orders))orders=[];
 seq=Math.max(seq,...orders.map(o=>num(o.num)),0);
 function fixPrices(){if(!prices||typeof prices!=='object')prices={};for(const k in defaults){if(!Array.isArray(prices[k]))prices[k]=clone(defaults[k]);prices[k]=prices[k].filter(Array.isArray).map(r=>[String(r[0]??''),num(r[1])])}}
 fixPrices();
-const KEYS=['prices','company','packages','expenses'],getK=k=>k==='prices'?prices:k==='company'?company:k==='packages'?packages:expenses;
+const KEYS=['prices','company','packages','expenses','clients'],getK=k=>k==='prices'?prices:k==='company'?company:k==='packages'?packages:k==='expenses'?expenses:clients;
 const snapK=()=>{const o={};KEYS.forEach(k=>o[k]=JSON.stringify(getK(k)));return o};
 let lastK=snapK(),kUpd=load('cd_kupd_v1',{}),tomb=load('cd_tomb_v1',[]),cloud=null,cloudId=null,cloudReady=false,syncT=null,synced=new Map(),pushing=false,again=false;
 if(!kUpd||typeof kUpd!=='object')kUpd={};
 {const old=num((()=>{try{return localStorage.getItem('cd_appupd')}catch(e){return 0}})());KEYS.forEach(k=>{if(kUpd[k]==null)kUpd[k]=old})}
 if(!Array.isArray(tomb))tomb=[];
 tomb=tomb.map(x=>x&&typeof x==='object'?x:{id:x,t:Date.now()});
-function persist(){try{{const c=snapK();KEYS.forEach(k=>{if(c[k]!==lastK[k]){lastK[k]=c[k];kUpd[k]=Date.now()}})}tomb=tomb.filter(x=>Date.now()-num(x.t)<90*864e5);localStorage.setItem('cd_orders_v3',JSON.stringify(orders));localStorage.setItem('cd_prices_v3',JSON.stringify(prices));localStorage.setItem('cd_company_v1',JSON.stringify(company));localStorage.setItem('cd_seq_v1',String(seq));localStorage.setItem('cd_expenses_v1',JSON.stringify(expenses));localStorage.setItem('cd_packages_v1',JSON.stringify(packages));localStorage.setItem('cd_kupd_v1',JSON.stringify(kUpd));localStorage.setItem('cd_tomb_v1',JSON.stringify(tomb));pushSoon();return true}catch(e){alert('Не удалось сохранить данные в памяти Safari. Сделай резервную копию и проверь, что не включён приватный режим.');return false}}
+function persist(){try{{const c=snapK();KEYS.forEach(k=>{if(c[k]!==lastK[k]){lastK[k]=c[k];kUpd[k]=Date.now()}})}tomb=tomb.filter(x=>Date.now()-num(x.t)<90*864e5);localStorage.setItem('cd_orders_v3',JSON.stringify(orders));localStorage.setItem('cd_prices_v3',JSON.stringify(prices));localStorage.setItem('cd_company_v1',JSON.stringify(company));localStorage.setItem('cd_seq_v1',String(seq));localStorage.setItem('cd_expenses_v1',JSON.stringify(expenses));localStorage.setItem('cd_packages_v1',JSON.stringify(packages));localStorage.setItem('cd_clients_v1',JSON.stringify(clients));localStorage.setItem('cd_kupd_v1',JSON.stringify(kUpd));localStorage.setItem('cd_tomb_v1',JSON.stringify(tomb));pushSoon();return true}catch(e){alert('Не удалось сохранить данные в памяти Safari. Сделай резервную копию и проверь, что не включён приватный режим.');return false}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let toastT;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms||2200)}
 const alert=m=>toast(m,4500);
@@ -379,13 +387,25 @@ function updateAll(){
 
 /* ---------- заказы ---------- */
 function banner(){const b=$('editBanner');if(editMeta&&editMeta.num){b.hidden=false;b.textContent='Редактирование заказа № '+editMeta.num}else b.hidden=true}
+let editingClientId=null;
+const clientId=()=>`cl_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+function matchClient(o){const d=phoneDigits(o.phone);return clients.find(c=>d&&phoneDigits(c.phone)===d)||clients.find(c=>!d&&String(c.name||'').trim().toLowerCase()===String(o.client||'').trim().toLowerCase())||null}
+function upsertClientFromOrder(o){
+ let c=matchClient(o);const now=Date.now();
+ if(!c){c={id:clientId(),createdAt:now,ordersCount:0};clients.unshift(c)}
+ c.name=o.client||c.name||'';c.phone=o.phone||c.phone||'';c.address=o.address||c.address||'';c.tg=o.tg||c.tg||'';c.vk=o.vk||c.vk||'';c.mx=o.mx||c.mx||'';c.lastOrderAt=now;c.updatedAt=now;
+ o.clientId=c.id;return c;
+}
+function syncClientsFromOrders(){let changed=false;for(const o of orders){let c=matchClient(o);if(!c){c={id:clientId(),createdAt:num(o.ts||o.id)||Date.now()};clients.push(c);changed=true}const before=JSON.stringify([c.name,c.phone,c.address,c.tg,c.vk,c.mx,o.clientId]);c.name=o.client||c.name||'';c.phone=o.phone||c.phone||'';c.address=o.address||c.address||'';c.tg=o.tg||c.tg||'';c.vk=o.vk||c.vk||'';c.mx=o.mx||c.mx||'';if(o.clientId!==c.id)o.clientId=c.id;if(before!==JSON.stringify([c.name,c.phone,c.address,c.tg,c.vk,c.mx,o.clientId]))changed=true}if(changed){clients.sort((a,b)=>num(b.lastOrderAt||b.createdAt)-num(a.lastOrderAt||a.createdAt));persist()}}
+function openClientForm(c){editingClientId=c?c.id:null;$('clientFormTitle').textContent=c?'Изменить клиента':'Новый клиент';$('clName').value=c?.name||'';$('clPhone').value=c?.phone||'';$('clAddress').value=c?.address||'';$('clTg').value=c?.tg||'';$('clVk').value=c?.vk||'';$('clMx').value=c?.mx||'';$('clNotes').value=c?.notes||'';$('clientForm').hidden=false;$('clName').focus()}
+function saveClientForm(){const name=$('clName').value.trim(),phone=$('clPhone').value.trim();if(!name){toast('Укажи имя клиента');return}if(phone.replace(/\D/g,'').length<10){toast('Укажи корректный телефон');return}const d=phoneDigits(phone);let c=clients.find(x=>x.id===editingClientId)||clients.find(x=>phoneDigits(x.phone)===d);if(!c){c={id:clientId(),createdAt:Date.now()};clients.unshift(c)}Object.assign(c,{name,phone,address:$('clAddress').value.trim(),tg:$('clTg').value.trim(),vk:$('clVk').value.trim(),mx:$('clMx').value.trim(),notes:$('clNotes').value.trim(),updatedAt:Date.now()});editingClientId=null;$('clientForm').hidden=true;persist();renderClients();toast('Клиент сохранён')}
 function saveCurrent(){
  if(!estimate.length&&!optSel.size){toast('Добавь хотя бы одну услугу');return null}
  const nm=$('client').value.trim(),pd=String($('phone').value).replace(/\D/g,'');
  if(!nm||pd.length<10){[!nm&&'client',pd.length<10&&'phone'].filter(Boolean).forEach(id=>{$(id).classList.add('bad');setTimeout(()=>$(id).classList.remove('bad'),4000)});hap('error');toast('Укажи имя и телефон клиента: они нужны для счёта и связи',3500);return null}
  const o=buildOrder();
  if(!o.num){do{o.num=++seq}while(orders.some(x=>x.num===o.num&&x.id!==o.id));o.date=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
- o.upd=Date.now();const ix=orders.findIndex(x=>x.id===o.id);if(ix>=0)orders[ix]=o;else orders.unshift(o);
+ o.upd=Date.now();upsertClientFromOrder(o);const ix=orders.findIndex(x=>x.id===o.id);if(ix>=0)orders[ix]=o;else orders.unshift(o);
  if(!persist())return null;
  if(curPhotos.length)photos[o.id]=curPhotos.slice();else delete photos[o.id];persistPhotos();editId=o.id;editMeta={num:o.num,date:o.date,ts:o.ts,reminded:o.reminded,doneAt:o.doneAt};banner();renderOrders();hap('success');return o}
 function newOrder(){['client','phone','address','note'].forEach(k=>$(k).value='');$('discount').value=0;$('status').value='Новый';$('travelOn').checked=false;$('distance').value=0;estimate=[];optSel=new Map();editId=null;editMeta=null;curQty=1;autoSel.clear();$('tg').value='';$('vk').value='';$('mx').value='';$('prepay').value=0;$('paid').checked=false;$('visit').value='';curPhotos=[];renderThumbs();clientHint();banner();renderCatalog();renderOptions();updateAll();$('invoice').hidden=true}
@@ -519,7 +539,7 @@ function applyCompany(){$('hName').textContent=company.name;$('hTag').textConten
 
 /* ---------- резервные копии ---------- */
 function backup(){
- const data={app:'chistydom',version:3,exported:new Date().toISOString(),orders,prices,company,seq,expenses,packages,photos},
+ const data={app:'chistydom',version:3,exported:new Date().toISOString(),orders,prices,company,seq,expenses,packages,clients,photos},
  blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name='chistydom-backup-'+new Date().toISOString().slice(0,10)+'.json';
  saveFile(name,blob,new File([blob],name,{type:'application/json'}),'Резервная копия')}
 async function restore(file){
@@ -531,9 +551,10 @@ async function restore(file){
   if(d.company)company=Object.assign({},defCompany,d.company);
   if(Array.isArray(d.expenses)){const m=new Map(expenses.map(e=>[e.id,e]));d.expenses.forEach(e=>{if(e&&e.id!=null)m.set(e.id,e)});expenses=[...m.values()]}
   if(Array.isArray(d.packages)){const m=new Map(packages.map(p=>[p.name,p]));d.packages.forEach(p=>{if(p&&p.name)m.set(p.name,p)});packages=[...m.values()]}
+  if(Array.isArray(d.clients)){const m=new Map(clients.map(c=>[c.id,c]));d.clients.forEach(c=>{if(c&&c.id)m.set(c.id,c)});clients=[...m.values()]}
   if(d.photos&&typeof d.photos==='object')photos=Object.assign({},photos,d.photos);
   seq=Math.max(seq,num(d.seq),...orders.map(o=>num(o.num)),0);
-  persist();persistPhotos();applyCompany();renderPrices();renderCatalog();renderOptions();renderPackages();renderOrders();updateAll();toast('Копия восстановлена')
+  persist();persistPhotos();applyCompany();renderPrices();renderCatalog();renderOptions();renderPackages();renderOrders();renderClients();updateAll();toast('Копия восстановлена')
  }catch(e){alert('Не удалось прочитать файл копии.')}
  $('restoreFile').value='';
 }
@@ -611,11 +632,11 @@ async function pull(){
  Object.entries(ph).forEach(([id,arr])=>{if(!(photos[id]||[]).length)photos[id]=arr.filter(Boolean)});
  const legacy=docs.app||{};
  KEYS.forEach(k=>{const r=docs[k]||(legacy[k]!==undefined?{v:legacy[k],upd:legacy.upd}:null);if(!r||r.v===undefined||!(num(r.upd)>num(kUpd[k])))return;
-  if(k==='prices'){prices=r.v;fixPrices()}else if(k==='company')company=Object.assign({},defCompany,r.v||{});else if(k==='packages')packages=Array.isArray(r.v)?r.v:[];else expenses=Array.isArray(r.v)?r.v:[];
+  if(k==='prices'){prices=r.v;fixPrices()}else if(k==='company')company=Object.assign({},defCompany,r.v||{});else if(k==='packages')packages=Array.isArray(r.v)?r.v:[];else if(k==='expenses')expenses=Array.isArray(r.v)?r.v:[];else clients=Array.isArray(r.v)?r.v:[];
   kUpd[k]=num(r.upd)});
  lastK=snapK();
  seq=Math.max(seq,num(docs.seq&&docs.seq.v),num(legacy.seq),...orders.map(o=>num(o.num)),0);
- dedupeNums();synced=base;
+ dedupeNums();syncClientsFromOrders();synced=base;
  persistPhotos();applyCompany();renderPrices();renderCatalog();renderOptions();renderPackages();renderOrders();updateAll()}
 function pushSoon(){if(!cloudReady)return;clearTimeout(syncT);syncT=setTimeout(push,1200)}
 async function push(){
@@ -662,22 +683,29 @@ const msgPanel=new Map();
 function msgText(o,kind){const t=totals(o),nm=String(o.client||'').split(' ')[0],hi=nm?'Здравствуйте, '+nm+'! ':'Здравствуйте! ';return kind==='pay'?hi+'Напоминаю: по заказу № '+(o.num||o.id)+' остаётся оплатить '+money(t.due)+'.':hi+'Ваш заказ № '+(o.num||o.id)+' готов.'+(t.due>0?' К оплате: '+money(t.due)+'.':'')+' Когда вам удобно принять работу?'}
 let ordTab='orders';
 function setOrdTab(v){ordTab=v;setTimeout(syncChrome,0);document.querySelectorAll('#ordTabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));[...$('ordersPage').children].forEach(c=>{if(!c.hasAttribute('data-keep'))c.hidden=v==='clients'});$('clientsView').hidden=v!=='clients';if(v==='clients')renderClients();document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.bottom===(v==='clients'?'clients':'orders')))}
-function clientList(){const by=new Map();orders.filter(o=>o.status!=='Отменён').forEach(o=>{const k=ckey(o);if(!k)return;let c=by.get(k);if(!c){c={k,o,n:0,sum:0,last:0};by.set(k,c)}c.n++;c.sum+=totals(o).total;const t=new Date(o.visit||o.doneAt||o.ts||o.id).getTime();if(t>=c.last){c.last=t;c.o=o}});return [...by.values()]}
+function clientList(){
+ const by=new Map();
+ clients.forEach(c=>by.set(c.id,{k:c.id,c,n:0,sum:0,last:num(c.lastOrderAt||c.createdAt),o:{...c,client:c.name,phone:c.phone,address:c.address,tg:c.tg,vk:c.vk,mx:c.mx}}));
+ orders.filter(o=>o.status!=='Отменён').forEach(o=>{const c=matchClient(o);if(!c)return;let x=by.get(c.id);if(!x){x={k:c.id,c,n:0,sum:0,last:0,o:c};by.set(c.id,x)}x.n++;x.sum+=totals(o).total;const t=new Date(o.visit||o.doneAt||o.ts||o.id).getTime();if(t>=x.last){x.last=t;x.o={...c,...o,client:o.client||c.name}}});
+ return [...by.values()]
+}
 let expandedClientKey=null;
 function renderClients(){
+ syncClientsFromOrders();
  const q=($('cliSearch').value||'').trim().toLowerCase(),qd=q.replace(/\D/g,'');
- const l=clientList().filter(c=>!q||String(c.o.client).toLowerCase().includes(q)||(qd.length>=3&&phoneDigits(c.o.phone).includes(qd))).sort((a,b)=>b.last-a.last);
- $('cliList').innerHTML=l.length?l.map(c=>{
-  const ln=msgrLinks(c.o,''),expanded=expandedClientKey===c.k;
-  const history=orders.filter(o=>ckey(o)===c.k).sort((a,b)=>Number(b.ts||b.id)-Number(a.ts||a.id));
+ const l=clientList().filter(c=>!q||String(c.c.name||'').toLowerCase().includes(q)||(qd.length>=3&&phoneDigits(c.c.phone).includes(qd))).sort((a,b)=>b.last-a.last);
+ $('clientsCount').textContent=`Клиентов: ${clientList().length}`;
+ $('cliList').innerHTML=l.length?l.map(x=>{
+  const c=x.c,ln=msgrLinks({...x.o,...c},''),expanded=expandedClientKey===x.k;
+  const history=orders.filter(o=>(o.clientId===c.id)||ckey(o)===ckey({phone:c.phone,client:c.name})).sort((a,b)=>Number(b.ts||b.id)-Number(a.ts||a.id));
   const detail=expanded?`<div class="client-history"><div class="muted" style="margin-bottom:5px">История заказов · ${history.length}</div>${history.map(o=>{const t=totals(o),date=o.date||new Date(o.ts||o.id).toLocaleDateString('ru-RU');return `<div class="client-history-row"><div class="client-history-main"><strong>Заказ № ${safe(o.num||o.id)} · ${safe(o.status||'Новый')}</strong><small>${safe(date)}${t.due>0?' · долг '+money(t.due):' · оплачено'}</small></div><div class="client-history-sum">${money(t.total)}</div><button type="button" data-a="oopen" data-i="${safe(o.id)}">Открыть</button></div>`}).join('')}</div>`:'';
-  return `<div class="order"><div class="order-top"><span>${safe(c.o.client||'Без имени')}</span><span>${money(c.sum)}</span></div><div class="muted">${safe(c.o.phone||'')}${c.o.address?' · '+safe(c.o.address):''}</div><div class="muted">Заказов: ${c.n} · последний: ${new Date(c.last).toLocaleDateString('ru-RU')}</div>${c.n>=2?'<div style="margin-top:6px"><span class="badge ok">Постоянный клиент</span></div>':''}<div class="order-actions"><button type="button" data-a="chistory" data-k="${safe(c.k)}">${expanded?'Скрыть историю':'История заказов ('+history.length+')'}</button><button type="button" data-a="cnew" data-k="${safe(c.k)}">＋ Новый заказ</button></div>${ln?`<div class="order-actions">${ln}</div>`:''}${detail}</div>`
- }).join(''):'<div class="empty">Клиентов пока нет.</div>'
+  return `<div class="order"><div class="order-top"><span>${safe(c.name||'Без имени')}</span><span>${money(x.sum)}</span></div><div class="muted">${safe(c.phone||'')}${c.address?' · '+safe(c.address):''}</div><div class="muted">Заказов: ${x.n} · последний: ${x.last?new Date(x.last).toLocaleDateString('ru-RU'):'заказов пока нет'}</div>${x.n>=2?'<div style="margin-top:6px"><span class="badge ok">Постоянный клиент</span></div>':''}${c.notes?`<div class="client-meta">Заметка: ${safe(c.notes)}</div>`:''}<div class="client-actions"><button type="button" data-a="chistory" data-k="${safe(x.k)}">${expanded?'Скрыть историю':'История заказов ('+history.length+')'}</button><button type="button" data-a="cnew" data-k="${safe(x.k)}">＋ Новый заказ</button><button type="button" data-a="client-edit" data-k="${safe(x.k)}">Изменить</button></div>${ln?`<div class="order-actions">${ln}</div>`:''}${detail}</div>`
+ }).join(''):'<div class="empty">Клиентов пока нет. Добавь первого клиента или создай заказ.</div>'
 }
 async function newForClient(k){
- const c=clientList().find(x=>x.k===k);if(!c)return;
+ const x=clientList().find(x=>x.k===k);if(!x)return;const c=x.c;
  if(editId==null&&(estimate.length||optSel.size)&&!await ask('Текущий несохранённый заказ будет очищен. Продолжить?'))return;
- newOrder();const o=c.o;$('client').value=o.client||'';$('phone').value=o.phone||'';$('address').value=o.address||'';$('tg').value=o.tg||'';$('vk').value=o.vk||'';$('mx').value=o.mx||'';clientHint();showPage('calcPage')}
+ newOrder();const o=x.o||c;$('client').value=o.client||c.name||'';$('phone').value=o.phone||c.phone||'';$('address').value=o.address||c.address||'';$('tg').value=o.tg||c.tg||'';$('vk').value=o.vk||c.vk||'';$('mx').value=o.mx||c.mx||'';clientHint();showPage('calcPage')}
 const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 function drawChart(){
  const cv=$('chart12');if(!cv||!cv.offsetWidth)return;
@@ -740,6 +768,10 @@ else if(a==='obskip'||a==='obfinish'){onbClose();if(a==='obfinish')showPage('cal
  else if(a==='otab')setOrdTab(b.dataset.v);
  else if(a==='chistory'){expandedClientKey=expandedClientKey===b.dataset.k?null:b.dataset.k;renderClients()}
  else if(a==='cnew')newForClient(b.dataset.k);
+ else if(a==='client-new')openClientForm(null);
+ else if(a==='client-edit'){const c=clients.find(x=>x.id===b.dataset.k);if(c)openClientForm(c)}
+ else if(a==='client-save')saveClientForm();
+ else if(a==='client-cancel'){$('clientForm').hidden=true;editingClientId=null;}
  else if(a==='msg'){if(msgPanel.get(i)===b.dataset.k)msgPanel.delete(i);else msgPanel.set(i,b.dataset.k);renderOrders()}
  else if(a==='expedit'){const e=expenses.find(x=>x.id===i);if(e){editExp=e.id;fillCats(e.cat);$('exAmt').value=e.amount;$('exDate').value=e.date;$('exNote').value=e.note||'';$('addExpBtn').textContent='Сохранить изменения';$('exAmt').scrollIntoView({behavior:'smooth',block:'center'})}}
  else if(a==='paytoggle'){const o=orders.find(x=>x.id===i);if(o){o.paid=totals(o).due>0;if(!o.paid&&totals(o).due<=0)o.prepay=0;o.upd=Date.now();persist();if(editId===o.id){$('paid').checked=o.paid;$('prepay').value=o.prepay||0}renderOrders();updateAll();toast(o.paid?'Заказ отмечен оплаченным':'Отметка снята')}}
@@ -765,7 +797,7 @@ document.addEventListener('change',e=>{
  else if(t.id==='finMonth')renderFinance();
  else if(t.id==='ordFilter')renderOrders();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='discount'||t.id==='distance'||t.id==='prepay')updateAll();if(t.id==='rugL'){rugL=t.value;rugHint()}if(t.id==='rugW'){rugW=t.value;rugHint()}if(t.id==='phone'||t.id==='ob_phone')t.value=maskPhone(t.value,e.inputType);if(t.id==='phone'||t.id==='client'){t.classList.remove('bad');clientHint()}if(t.id==='cliSearch')renderClients();if(t.id==='ordSearch')renderOrders();if(t.id==='quantity')curQty=Math.max(1,Math.floor(num(t.value))||1)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='discount'||t.id==='distance'||t.id==='prepay')updateAll();if(t.id==='rugL'){rugL=t.value;rugHint()}if(t.id==='rugW'){rugW=t.value;rugHint()}if(t.id==='phone'||t.id==='ob_phone'||t.id==='clPhone')t.value=maskPhone(t.value,e.inputType);if(t.id==='phone'||t.id==='client'){t.classList.remove('bad');clientHint()}if(t.id==='cliSearch')renderClients();if(t.id==='ordSearch')renderOrders();if(t.id==='quantity')curQty=Math.max(1,Math.floor(num(t.value))||1)});
 $('addBtn').onclick=addItem;
 $('invoiceBtn').onclick=showInvoice;
 $('saveOrderBtn').onclick=()=>{if(saveCurrent())toast('Заказ сохранён')};
@@ -781,7 +813,7 @@ document.querySelectorAll('nav.top-nav button').forEach(b=>b.onclick=()=>showPag
 document.querySelectorAll('#categoryTabs button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;sel.item=0;autoSel.clear();document.querySelectorAll('#categoryTabs button').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
 $('ordFilter').innerHTML='<option value="">Все статусы</option>'+STATUSES.map(s=>`<option>${s}</option>`).join('');
 (()=>{let ch=false;orders.forEach(o=>{if(o.status==='Выполнен'&&!o.doneAt){o.doneAt=Date.now();o.upd=Date.now();ch=true}});if(ch)persist()})();
-applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();renderThumbs();initFinance();renderOrders();updateAll();window.cdBackup=backup;initNative();syncChrome();cloudInit();
+syncClientsFromOrders();applyCompany();renderOptions();renderCatalog();renderPrices();renderPackages();renderThumbs();initFinance();renderOrders();updateAll();window.cdBackup=backup;initNative();syncChrome();cloudInit();
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
